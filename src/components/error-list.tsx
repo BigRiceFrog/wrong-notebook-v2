@@ -183,7 +183,7 @@ export function ErrorList({ subjectId, subjectName }: ErrorListProps = {}) {
             setPracticeProgress(prev => {
                 if (prev.current >= prev.total) return prev;
                 // 每题估算约 20-30s（含间隔+重试），按时间线性推进
-                const next = Math.min(prev.current + 0.05, prev.total - 0.1);
+                const next = Math.min(prev.current + 0.05, prev.total);
                 return {
                     ...prev,
                     current: next,

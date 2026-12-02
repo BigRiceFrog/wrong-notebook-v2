@@ -214,7 +214,7 @@ export class OpenAIProvider implements AIService {
 
         logger.info({ textModel: this.textModel, questionLength: questionForSolve.length, hasFigureInfo: !!figureDescription?.trim() }, 'Two-stage: solving with text model');
 
-        const response = await this.openai.chat.completions.create({
+        const response = await this.openai.chat.completions.create({ enable_thinking: false,
             model: this.textModel,
             messages: [
                 { role: "system", content: prompt },
@@ -314,7 +314,7 @@ export class OpenAIProvider implements AIService {
                         ],
                     },
                 ],
-                max_tokens: 1024,
+                max_tokens: 4096,
             };
 
             logger.box('📤 API Request (发送给 AI 的原始请求)', JSON.stringify(requestParamsForLog, null, 2));
@@ -347,7 +347,7 @@ export class OpenAIProvider implements AIService {
                     body: JSON.stringify({
                         model: this.model,
                         messages,
-                        max_tokens: 1024,
+                        max_tokens: 4096,
                     }),
                 });
 
@@ -359,7 +359,7 @@ export class OpenAIProvider implements AIService {
 
                 response = await res.json();
             } else {
-                response = await this.openai.chat.completions.create({
+                response = await this.openai.chat.completions.create({ enable_thinking: false,
                     model: this.model,
                     messages: [
                         {
@@ -379,7 +379,7 @@ export class OpenAIProvider implements AIService {
                         },
                     ],
                     // response_format: { type: "json_object" }, // Removing to improve compatibility with 3rd party providers
-                    max_tokens: 1024,
+                    max_tokens: 4096,
                 });
             }
 
@@ -401,7 +401,7 @@ export class OpenAIProvider implements AIService {
             let contRounds = 0;
             while (contRounds < 3 && (finishReason === "length" || !fullText.includes("</analysis>"))) {
                 logger.warn({ round: contRounds + 1, finishReason, textLength: fullText.length }, 'AI response truncated, requesting continuation');
-                const contResponse: any = await this.openai.chat.completions.create({
+                const contResponse: any = await this.openai.chat.completions.create({ enable_thinking: false,
                     model: this.model,
                     messages: [
                         { role: "system", content: systemPrompt },
@@ -422,7 +422,7 @@ export class OpenAIProvider implements AIService {
                             content: "你的上一条回复在末尾被截断了。请从中断处直接继续输出剩余内容：不要重复已输出的内容，不要输出任何解释、道歉或开场白，直接续写剩余的标签内容，直到输出完整的 </analysis> 结束。",
                         },
                     ],
-                    max_tokens: 1024,
+                    max_tokens: 4096,
                 });
                 if (!contResponse?.choices || contResponse.choices.length === 0) break;
                 const contText = contResponse.choices[0]?.message?.content || "";
@@ -504,7 +504,7 @@ export class OpenAIProvider implements AIService {
 只输出如下 JSON（严禁 markdown 代码块、严禁任何其他文字）：
 {"p1":"人名1","p2":"人名2","a":"直角顶点新地名","b":"顶点新地名","c":"另一顶点新地名","legA":新数值,"legB":新数值}`;
 
-        const response = await this.openai.chat.completions.create({
+        const response = await this.openai.chat.completions.create({ enable_thinking: false,
             model: this.textModel,
             messages: [{ role: "user", content: renamePrompt }],
             max_tokens: 4096,
@@ -605,9 +605,9 @@ export class OpenAIProvider implements AIService {
         try {
             // 举一反三是纯文本任务：优先用文本模型（推理更强、输出上限更高），无文本模型时回退
             const genModel = this.textModel || this.model;
-            const maxTokens = this.textModel ? 4096 : 1024;
+            const maxTokens = 4096;
 
-            const response = await this.openai.chat.completions.create({
+            const response = await this.openai.chat.completions.create({ enable_thinking: false,
                 model: genModel,
                 messages: [
                     { role: "system", content: systemPrompt },
@@ -624,7 +624,7 @@ export class OpenAIProvider implements AIService {
             // ===== 截断续传（同 analyzeImage）=====
             while (contRounds < 3 && (finishReason === "length" || !text.includes("</geometry_data>") && text.includes("<geometry_data>") || !text.includes("</analysis>"))) {
                 logger.warn({ round: contRounds + 1, finishReason, textLength: text.length, model: genModel }, 'Similar question response truncated, requesting continuation');
-                const contResponse: any = await this.openai.chat.completions.create({
+                const contResponse: any = await this.openai.chat.completions.create({ enable_thinking: false,
                     model: genModel,
                     messages: [
                         { role: "system", content: systemPrompt },
@@ -655,7 +655,7 @@ export class OpenAIProvider implements AIService {
                 const retryPrompt = generateSimilarQuestionPrompt(language, originalQuestion, knowledgePoints, difficulty, { providerHints: retryHints, customTemplate: config.prompts?.similar }, gradeSemester);
                 const retryUserPrompt = "\nOriginal Question: \"" + originalQuestion + "\"\nKnowledge Points: " + knowledgePoints.join(", ");
                 try {
-                    const retryResp = await this.openai.chat.completions.create({ model: this.textModel || this.model, messages: [{ role: "system", content: retryPrompt }, { role: "user", content: retryUserPrompt }], max_tokens: 2048 });
+                    const retryResp = await this.openai.chat.completions.create({ enable_thinking: false, model: this.textModel || this.model, messages: [{ role: "system", content: retryPrompt }, { role: "user", content: retryUserPrompt }], max_tokens: 2048 });
                     if (retryResp.choices[0]?.message?.content?.trim()) {
                         const retryParsed = this.parseResponse(retryResp.choices[0].message.content);
                         const retry2 = detectLazy(originalQuestion, retryParsed.questionText);
@@ -741,17 +741,17 @@ export class OpenAIProvider implements AIService {
                     { role: "system", content: prompt.substring(0, 200) + "..." },
                     { role: "user", content: typeof userContent === 'string' ? userContent : "[包含图片的多模态消息]" }
                 ],
-                max_tokens: 1024
+                max_tokens: 4096
             };
             logger.debug({ requestParams }, 'Request parameters');
 
-            const response = await this.openai.chat.completions.create({
+            const response = await this.openai.chat.completions.create({ enable_thinking: false,
                 model: this.model,
                 messages: [
                     { role: "system", content: prompt },
                     { role: "user", content: userContent }
                 ],
-                max_tokens: 1024,
+                max_tokens: 4096,
             });
 
             logger.debug({ response: JSON.stringify(response) }, 'Full API response');
@@ -801,13 +801,13 @@ export class OpenAIProvider implements AIService {
         }, 'GeoGebra Analysis Request');
 
         try {
-            const response = await this.openai.chat.completions.create({
+            const response = await this.openai.chat.completions.create({ enable_thinking: false,
                 model: this.model,
                 messages: [
                     { role: "system", content: prompt },
                     { role: "user", content: "请分析上述题目并生成 GeoGebra 演示命令。" }
                 ],
-                max_tokens: 1024,
+                max_tokens: 4096,
             });
 
             const text = response.choices[0]?.message?.content || '';

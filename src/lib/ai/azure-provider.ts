@@ -187,7 +187,7 @@ export class AzureOpenAIProvider implements AIService {
         logger.box('📝 Full System Prompt', systemPrompt);
 
         try {
-            const response = await this.client.chat.completions.create({
+            const response = await this.client.chat.completions.create({ enable_thinking: false,
                 model: this.deployment,
                 messages: [
                     {
@@ -268,7 +268,7 @@ Knowledge Points: ${knowledgePoints.join(", ")}
         logger.box('📝 User Prompt', userPrompt);
 
         try {
-            const response = await this.client.chat.completions.create({
+            const response = await this.client.chat.completions.create({ enable_thinking: false,
                 model: this.deployment,
                 messages: [
                     {
@@ -339,7 +339,7 @@ Knowledge Points: ${knowledgePoints.join(", ")}
                 logger.debug({ imageBase64Type: typeof imageBase64, hasValue: !!imageBase64 }, 'No image data');
             }
 
-            const response = await this.client.chat.completions.create({
+            const response = await this.client.chat.completions.create({ enable_thinking: false,
                 model: this.deployment,
                 messages: [
                     { role: "system", content: prompt },
@@ -396,7 +396,7 @@ Knowledge Points: ${knowledgePoints.join(", ")}
         }, 'GeoGebra Analysis Request');
 
         try {
-            const response = await this.client.chat.completions.create({
+            const response = await this.client.chat.completions.create({ enable_thinking: false,
                 model: this.deployment,
                 messages: [
                     { role: "system", content: prompt },

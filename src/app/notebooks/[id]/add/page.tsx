@@ -84,8 +84,7 @@ export default function AddErrorPage() {
             setProgress(0);
             interval = setInterval(() => {
                 setProgress(prev => {
-                    if (prev >= 90) return prev;
-                    return prev + Math.random() * 10;
+                    return Math.min(100, prev + Math.random() * 10);
                 });
             }, 500);
 

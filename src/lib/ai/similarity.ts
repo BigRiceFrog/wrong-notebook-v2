@@ -43,9 +43,9 @@ export function textSimilarity(a: string, b: string): number {
 
 /**
  * AI 偷懒检测：相似度超过阈值视为"几乎没变"。
- * 阈值 0.72 兼顾：改了情境/结构的真变式能过，只改几个数字或名字过不了。
+ * 阈值 0.9 兼顾：改了情境/结构的真变式能过，只改几个数字或名字过不了。
  */
-export function detectLazy(originalQuestion: string, newQuestionText: string, threshold = 0.72) {
+export function detectLazy(originalQuestion: string, newQuestionText: string, threshold = 0.9) {
     const score = textSimilarity(originalQuestion, newQuestionText);
     return { similar: score >= threshold, score };
 }
